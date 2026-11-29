@@ -3,6 +3,9 @@ apiVersion: v1
 kind: PersistentVolumeClaim
 metadata:
   name: alertmanager-talk-bridge
+  annotations:
+    # Moved from the monitoring Kustomization; keep it from being pruned during handover.
+    kustomize.toolkit.fluxcd.io/prune: disabled
   labels:
     app.kubernetes.io/name: alertmanager-talk-bridge
 spec:
