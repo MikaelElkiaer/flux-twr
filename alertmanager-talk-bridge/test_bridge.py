@@ -45,13 +45,28 @@ class BridgeTest(unittest.TestCase):
             [
                 ("POST", "chat/"),
                 ("POST", "reaction//101"),
-                ("DELETE", "reaction//101"),
                 ("POST", "reaction//101"),
+                ("DELETE", "reaction//101"),
                 ("POST", "chat/"),
                 ("POST", "reaction//105"),
             ],
         )
-        self.assertEqual(self.calls[3][2], {"reaction": bridge.RESOLVED})
+        self.assertEqual(self.calls[2][2], {"reaction": bridge.RESOLVED})
+
+    def test_failed_resolve_is_retried(self):
+        bridge.handle({"alerts": [alert("firing")]})
+        working_talk = bridge.talk
+
+        def broken_talk(*args):
+            raise OSError("talk down")
+
+        bridge.talk = broken_talk
+        with self.assertRaises(OSError):
+            bridge.handle({"alerts": [alert("resolved")]})
+        bridge.talk = working_talk
+        self.calls.clear()
+        bridge.handle({"alerts": [alert("resolved")]})  # Alertmanager retry
+        self.assertEqual([m for m, _, _ in self.calls], ["POST", "DELETE"])
 
     def test_unknown_resolved_is_ignored(self):
         bridge.handle({"alerts": [alert("resolved", fp="never-seen")]})

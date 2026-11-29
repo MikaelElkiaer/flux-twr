@@ -69,10 +69,11 @@ def handle(payload):
             db.commit()
             react(message_id, FIRING)
         elif row and row[1] == "firing":
+            # Mark resolved last: if a reaction call fails, Alertmanager's retry redoes the swap.
+            react(row[0], RESOLVED)
+            react(row[0], FIRING, remove=True)
             db.execute("UPDATE alerts SET status = 'resolved' WHERE fingerprint = ?", (fp,))
             db.commit()
-            react(row[0], FIRING, remove=True)
-            react(row[0], RESOLVED)
 
 
 class Handler(BaseHTTPRequestHandler):
