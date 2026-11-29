@@ -39,6 +39,8 @@ spec:
             webhook_configs:
               - url: "http://alertmanager-gotify-bridge.gotify.svc.cluster.local:8080/gotify_webhook"
                 send_resolved: true
+              - url: "http://alertmanager-talk-bridge.monitoring.svc.cluster.local:8080/"
+                send_resolved: true
     grafana:
       grafana.ini:
         auth.anonymous:
