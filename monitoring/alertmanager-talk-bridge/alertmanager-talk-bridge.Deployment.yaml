@@ -34,7 +34,10 @@ spec:
             - name: NC_USER
               value: "alertbot"
             - name: TALK_TOKEN
-              value: "CHANGEME" # conversation token from the Talk URL: /call/<token>
+              valueFrom:
+                secretKeyRef:
+                  name: alertmanager-talk-bridge
+                  key: talk-token
             - name: NC_PASSWORD
               valueFrom:
                 secretKeyRef:
