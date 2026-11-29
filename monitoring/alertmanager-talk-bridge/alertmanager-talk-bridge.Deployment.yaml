@@ -32,7 +32,10 @@ spec:
             - name: NC_URL
               value: "https://nc.elkiaer.net"
             - name: NC_USER
-              value: "alertbot"
+              valueFrom:
+                secretKeyRef:
+                  name: alertmanager-talk-bridge
+                  key: username
             - name: TALK_TOKEN
               valueFrom:
                 secretKeyRef:
