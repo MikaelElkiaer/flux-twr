@@ -1,0 +1,11 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+resources:
+  - alertmanager-talk-bridge.Deployment.yaml
+  - alertmanager-talk-bridge.Service.yaml
+  - alertmanager-talk-bridge.PersistentVolumeClaim.yaml
+  - alertmanager-talk-bridge.ExternalSecret.yaml
+configMapGenerator:
+  - name: alertmanager-talk-bridge
+    files:
+      - bridge.py

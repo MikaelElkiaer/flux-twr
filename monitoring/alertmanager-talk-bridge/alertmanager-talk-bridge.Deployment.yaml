@@ -1,0 +1,69 @@
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: alertmanager-talk-bridge
+  labels:
+    app.kubernetes.io/name: alertmanager-talk-bridge
+spec:
+  replicas: 1
+  strategy:
+    type: Recreate # SQLite on a RWO volume
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: alertmanager-talk-bridge
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: alertmanager-talk-bridge
+    spec:
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 65534
+        runAsGroup: 65534
+        fsGroup: 65534
+      containers:
+        - name: bridge
+          image: docker.io/library/python:3.13-alpine@sha256:9ef1a599f863231c3d91e941389bfdc4a2d6070557243d54df1a4e57015b960e
+          command: ["python3", "-u", "/app/bridge.py"]
+          env:
+            - name: PYTHONDONTWRITEBYTECODE
+              value: "1"
+            - name: NC_URL
+              value: "https://nc.elkiaer.net"
+            - name: NC_USER
+              value: "alertbot"
+            - name: TALK_TOKEN
+              value: "CHANGEME" # conversation token from the Talk URL: /call/<token>
+            - name: NC_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: alertmanager-talk-bridge
+                  key: app-password
+          ports:
+            - name: http
+              containerPort: 8080
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: ["ALL"]
+          resources:
+            limits:
+              cpu: 50m
+              memory: 64Mi
+            requests:
+              cpu: 5m
+              memory: 16Mi
+          volumeMounts:
+            - name: app
+              mountPath: /app
+            - name: data
+              mountPath: /data
+      volumes:
+        - name: app
+          configMap:
+            name: alertmanager-talk-bridge
+        - name: data
+          persistentVolumeClaim:
+            claimName: alertmanager-talk-bridge
