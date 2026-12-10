@@ -116,6 +116,16 @@ sudo udevadm control --reload
 sudo usermod -aG dialout "$(whoami)"
 ```
 
+## Validation
+
+`scripts/validate.sh` renders every Flux Kustomization and HelmRelease offline with [flate](https://github.com/home-operations/flate), validates the output with [kubectl-validate](https://github.com/kubernetes-sigs/kubectl-validate) against the rendered CRDs, and runs the alertmanager-talk-bridge tests in its deployed image.
+It runs in CI on every PR (Renovate auto-merges non-major updates once it passes) and can run as a pre-push hook:
+
+```bash
+# Needs: flate, kubectl-validate, yq, podman
+git config core.hooksPath .githooks
+```
+
 ## Bootstrap FluxCD
 
 ```bash
