@@ -17,6 +17,7 @@ def alert(status, fp="abc"):
 class BridgeTest(unittest.TestCase):
     def setUp(self):
         bridge.db.execute("DELETE FROM alerts")
+        bridge.db.execute("DELETE FROM heartbeat")
         self.calls = []
         self.next_id = 100
 
@@ -72,6 +73,17 @@ class BridgeTest(unittest.TestCase):
         bridge.handle({"alerts": [alert("resolved", fp="never-seen")]})
         self.assertEqual(self.calls, [])
 
+    def test_watchdog_posts_once_per_day(self):
+        watchdog = alert("firing", fp="wd")
+        watchdog["labels"] = {"alertname": "Watchdog", "severity": "none"}
+        heartbeat = ("POST", "chat/", {"message": "💓 Alertmanager OK", "silent": True})
+        bridge.handle({"alerts": [watchdog]})
+        bridge.handle({"alerts": [watchdog]})  # same day: no second message
+        self.assertEqual(self.calls, [heartbeat])
+        bridge.db.execute("DELETE FROM heartbeat")  # next day
+        bridge.handle({"alerts": [watchdog]})
+        self.assertEqual(self.calls, [heartbeat, heartbeat])
+        self.assertIsNone(bridge.db.execute("SELECT 1 FROM alerts WHERE fingerprint = 'wd'").fetchone())
 
 if __name__ == "__main__":
     unittest.main()

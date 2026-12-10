@@ -5,6 +5,7 @@ import os
 import sqlite3
 import urllib.parse
 import urllib.request
+from datetime import datetime, timezone
 from http.server import BaseHTTPRequestHandler, HTTPServer
 
 NC_URL = os.environ.get("NC_URL", "").rstrip("/")
@@ -17,6 +18,7 @@ FIRING, RESOLVED = "🔴", "✅"
 
 db = sqlite3.connect(os.environ.get("DB_PATH", "/data/alerts.db"))
 db.execute("CREATE TABLE IF NOT EXISTS alerts (fingerprint TEXT PRIMARY KEY, message_id INTEGER, status TEXT)")
+db.execute("CREATE TABLE IF NOT EXISTS heartbeat (day TEXT PRIMARY KEY)")
 
 
 def talk(method, path, body=None):
@@ -58,6 +60,14 @@ def render(alert):
 
 def handle(payload):
     for alert in payload["alerts"]:
+        if alert["labels"].get("alertname") == "Watchdog":
+            # Watchdog repeats hourly; post at most one silent heartbeat per (UTC) day.
+            day = datetime.now(timezone.utc).date().isoformat()
+            if not db.execute("SELECT 1 FROM heartbeat WHERE day = ?", (day,)).fetchone():
+                talk("POST", f"chat/{TALK_TOKEN}", {"message": "💓 Alertmanager OK", "silent": True})
+                db.execute("INSERT INTO heartbeat VALUES (?)", (day,))
+                db.commit()
+            continue
         fp = alert["fingerprint"]
         row = db.execute("SELECT message_id, status FROM alerts WHERE fingerprint = ?", (fp,)).fetchone()
         if alert["status"] == "firing":
