@@ -9,24 +9,19 @@ permissions:
   contents: read
 
 env:
-  # renovate: datasource=github-releases depName=home-operations/flate
-  FLATE_VERSION: 0.8.2
-  # renovate: datasource=github-releases depName=kubernetes-sigs/kubectl-validate
-  KUBECTL_VALIDATE_VERSION: 0.0.4
+  # renovate: datasource=github-releases depName=dagger/dagger
+  DAGGER_VERSION: 0.21.12
 
 jobs:
   validate:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Install flate and kubectl-validate
-        run: |
-          mkdir -p "$RUNNER_TEMP/bin"
-          curl -fsSL "https://github.com/home-operations/flate/releases/download/v${FLATE_VERSION}/flate_${FLATE_VERSION}_linux_amd64.tar.gz" | tar -xz -C "$RUNNER_TEMP/bin" flate
-          curl -fsSL "https://github.com/kubernetes-sigs/kubectl-validate/releases/download/v${KUBECTL_VALIDATE_VERSION}/kubectl-validate_linux_amd64.tar.gz" | tar -xz -C "$RUNNER_TEMP/bin" kubectl-validate
-          echo "$RUNNER_TEMP/bin" >> "$GITHUB_PATH"
-      # yq and podman come with ubuntu-latest
-      - run: ./scripts/validate.sh all
+      - uses: dagger/dagger-for-github@v8.4.1
+        with:
+          version: ${{ env.DAGGER_VERSION }}
+          verb: shell
+          args: scripts/validate.dsh
 
   # Informational only: posts the rendered diff vs main. Not a required check.
   diff:
@@ -39,17 +34,20 @@ jobs:
       - uses: actions/checkout@v4
         with:
           fetch-depth: 0
-      - name: Install flate
-        run: |
-          mkdir -p "$RUNNER_TEMP/bin"
-          curl -fsSL "https://github.com/home-operations/flate/releases/download/v${FLATE_VERSION}/flate_${FLATE_VERSION}_linux_amd64.tar.gz" | tar -xz -C "$RUNNER_TEMP/bin" flate
-          echo "$RUNNER_TEMP/bin" >> "$GITHUB_PATH"
-      - name: Render diff
+      - id: diff
+        uses: dagger/dagger-for-github@v8.4.1
+        with:
+          version: ${{ env.DAGGER_VERSION }}
+          verb: shell
+          args: scripts/diff.dsh
+      - name: Build comment
+        env:
+          # Passed via env, never inlined into the script: the diff is PR-controlled text.
+          DIFF: ${{ steps.diff.outputs.stdout }}
         run: |
           {
-            echo "## Rendered diff vs \`${{ github.base_ref }}\`"
-            flate diff --no-progress --base "origin/${{ github.base_ref }}" \
-              --api-versions monitoring.coreos.com/v1 -o github || echo "flate diff failed, see job log"
+            echo "## Rendered diff vs \`main\`"
+            if [ -n "$DIFF" ]; then printf '%s\n' "$DIFF"; else echo "No changes to rendered manifests."; fi
           } > full.md
           # GitHub comments max out at 65536 chars; big chart bumps exceed that.
           head -c 60000 full.md > diff.md

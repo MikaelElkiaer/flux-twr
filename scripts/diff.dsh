@@ -1,0 +1,24 @@
+#!/usr/bin/env dagger
+# shellcheck shell=bash
+# Prints the rendered diff vs origin/main as GitHub markdown (posted as PR comment in CI).
+# Run from the repo root: dagger scripts/diff.dsh
+
+# shortcut: tool setup is copied from validate.dsh (Dagger Shell has no `source`); move to a Dagger module if a third script appears.
+# renovate: datasource=docker depName=docker.io/library/alpine
+ALPINE_VERSION=3.25
+# renovate: datasource=github-releases depName=home-operations/flate
+FLATE_VERSION=0.8.2
+# renovate: datasource=github-releases depName=kubernetes-sigs/kubectl-validate
+KUBECTL_VALIDATE_VERSION=0.0.4
+
+# .git included: flate diff reads the base revision from it
+container | from "alpine:$ALPINE_VERSION" |
+	with-exec -- apk add --no-cache curl git yq-go |
+	with-directory /ci "$(host | directory scripts/ci)" |
+	with-env-variable FLATE_VERSION "$FLATE_VERSION" |
+	with-env-variable KUBECTL_VALIDATE_VERSION "$KUBECTL_VALIDATE_VERSION" |
+	with-exec -- /ci/install-tools.sh |
+	with-directory /src "$(host | directory . --gitignore)" |
+	with-workdir /src |
+	with-exec -- flate diff --no-progress --base origin/main --source-root flux-system/flux-system=. --api-versions monitoring.coreos.com/v1 -o github |
+	stdout

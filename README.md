@@ -118,13 +118,16 @@ sudo usermod -aG dialout "$(whoami)"
 
 ## Validation
 
-`scripts/validate.sh` renders every Flux Kustomization and HelmRelease offline with [flate](https://github.com/home-operations/flate), validates the output with [kubectl-validate](https://github.com/kubernetes-sigs/kubectl-validate) against the rendered CRDs, and runs the alertmanager-talk-bridge tests in its deployed image.
-It runs in CI on every PR (Renovate auto-merges non-major updates once it passes) and can run as a pre-push hook:
+`scripts/validate.dsh` is a [Dagger Shell](https://docs.dagger.io/features/shell) script that, in containers, lints the scripts (shellcheck, shfmt), renders every Flux Kustomization and HelmRelease offline with [flate](https://github.com/home-operations/flate), validates the output with [kubectl-validate](https://github.com/kubernetes-sigs/kubectl-validate) against the rendered CRDs, and runs the alertmanager-talk-bridge tests in its deployed image.
+It runs in CI on every PR (Renovate auto-merges non-major updates once it passes) and can run locally or as a pre-push hook:
 
 ```bash
-# Needs: flate, kubectl-validate, yq, podman
+# Needs: dagger and a container runtime (podman)
+dagger scripts/validate.dsh
 git config core.hooksPath .githooks
 ```
+
+`.dsh` files are bash syntax: edit them as bash; format with `shfmt`, lint with `shellcheck`.
 
 ## Bootstrap FluxCD
 
