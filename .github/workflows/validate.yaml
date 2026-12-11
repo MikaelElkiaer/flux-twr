@@ -34,29 +34,26 @@ jobs:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
           fetch-depth: 0
-      - id: diff
-        uses: dagger/dagger-for-github@27b130bf0f79a7f6fbbbe0fbca6760dc9bb40a77 # v8.4.1
+      - uses: dagger/dagger-for-github@27b130bf0f79a7f6fbbbe0fbca6760dc9bb40a77 # v8.4.1
         with:
           version: ${{ env.DAGGER_VERSION }}
           verb: shell
           args: scripts/diff.dsh
       - name: Build comment
-        env:
-          # Passed via env, never inlined into the script: the diff is PR-controlled text.
-          DIFF: ${{ steps.diff.outputs.stdout }}
+        # Reads the diff from the file diff.dsh exported; the PR-controlled text never enters the script itself.
         run: |
           {
             echo "## Rendered diff vs \`main\`"
-            if [ -z "$DIFF" ]; then
+            if [ ! -s build/diff.txt ]; then
               echo "No changes to rendered manifests."
             else
               # 4-backtick fence: a ``` inside a manifest can't close it early.
               echo '````diff'
               # GitHub comments max out at 65536 chars; truncate before closing the fence.
-              printf '%s\n' "$DIFF" | head -c 60000
+              head -c 60000 build/diff.txt
               echo
               echo '````'
-              [ "${#DIFF}" -le 60000 ] || echo "_Truncated; run \`dagger scripts/diff.dsh\` locally for the full diff._"
+              [ "$(wc -c < build/diff.txt)" -le 60000 ] || echo "_Truncated; run \`dagger scripts/diff.dsh\` locally for the full diff._"
             fi
           } > diff.md
       - uses: marocchino/sticky-pull-request-comment@v2

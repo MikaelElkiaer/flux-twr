@@ -1,6 +1,7 @@
 #!/usr/bin/env dagger
 # shellcheck shell=bash
-# Prints the rendered diff vs origin/main as a unified diff (posted as PR comment in CI).
+# Writes the rendered diff vs origin/main as a unified diff to build/diff.txt (posted as PR comment in CI).
+# A file, not stdout: dagger-for-github's stdout output came back empty for large diffs.
 # Run from the repo root: dagger scripts/diff.dsh
 
 # shortcut: tool setup is copied from validate.dsh (Dagger Shell has no `source`); move to a Dagger module if a third script appears.
@@ -12,6 +13,7 @@ FLATE_VERSION=0.8.2
 KUBECTL_VALIDATE_VERSION=0.0.4
 
 # .git included: flate diff reads the base revision from it
+# shellcheck disable=SC2216 # `export` is Dagger's File.export, not the bash builtin
 container | from "alpine:$ALPINE_VERSION" |
 	with-exec -- apk add --no-cache curl git yq-go |
 	with-directory /ci "$(host | directory scripts/ci)" |
@@ -20,5 +22,6 @@ container | from "alpine:$ALPINE_VERSION" |
 	with-exec -- /ci/install-tools.sh |
 	with-directory /src "$(host | directory . --gitignore)" |
 	with-workdir /src |
-	with-exec -- flate diff --no-progress --base origin/main --source-root flux-system/flux-system=. --api-versions monitoring.coreos.com/v1 -o diff |
-	stdout
+	with-exec --redirect-stdout /tmp/diff.txt -- flate diff --no-progress --base origin/main --source-root flux-system/flux-system=. --api-versions monitoring.coreos.com/v1 -o diff |
+	file /tmp/diff.txt |
+	export build/diff.txt
