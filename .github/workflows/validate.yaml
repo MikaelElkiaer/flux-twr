@@ -56,7 +56,7 @@ jobs:
               [ "$(wc -c < build/diff.txt)" -le 60000 ] || echo "_Truncated; run \`dagger scripts/diff.dsh\` locally for the full diff._"
             fi
           } > diff.md
-      - uses: marocchino/sticky-pull-request-comment@v2
+      - uses: marocchino/sticky-pull-request-comment@ce9fea08e4be7d9049893dc16adce10d344b6b2c # v4.0.0
         with:
           header: flate-diff
           path: diff.md
