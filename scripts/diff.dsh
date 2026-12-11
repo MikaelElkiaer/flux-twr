@@ -1,6 +1,6 @@
 #!/usr/bin/env dagger
 # shellcheck shell=bash
-# Prints the rendered diff vs origin/main as GitHub markdown (posted as PR comment in CI).
+# Prints the rendered diff vs origin/main as a unified diff (posted as PR comment in CI).
 # Run from the repo root: dagger scripts/diff.dsh
 
 # shortcut: tool setup is copied from validate.dsh (Dagger Shell has no `source`); move to a Dagger module if a third script appears.
@@ -20,5 +20,5 @@ container | from "alpine:$ALPINE_VERSION" |
 	with-exec -- /ci/install-tools.sh |
 	with-directory /src "$(host | directory . --gitignore)" |
 	with-workdir /src |
-	with-exec -- flate diff --no-progress --base origin/main --source-root flux-system/flux-system=. --api-versions monitoring.coreos.com/v1 -o github |
+	with-exec -- flate diff --no-progress --base origin/main --source-root flux-system/flux-system=. --api-versions monitoring.coreos.com/v1 -o diff |
 	stdout

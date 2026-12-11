@@ -47,10 +47,18 @@ jobs:
         run: |
           {
             echo "## Rendered diff vs \`main\`"
-            if [ -n "$DIFF" ]; then printf '%s\n' "$DIFF"; else echo "No changes to rendered manifests."; fi
-          } > full.md
-          # GitHub comments max out at 65536 chars; big chart bumps exceed that.
-          head -c 60000 full.md > diff.md
+            if [ -z "$DIFF" ]; then
+              echo "No changes to rendered manifests."
+            else
+              # 4-backtick fence: a ``` inside a manifest can't close it early.
+              echo '````diff'
+              # GitHub comments max out at 65536 chars; truncate before closing the fence.
+              printf '%s\n' "$DIFF" | head -c 60000
+              echo
+              echo '````'
+              [ "${#DIFF}" -le 60000 ] || echo "_Truncated; run \`dagger scripts/diff.dsh\` locally for the full diff._"
+            fi
+          } > diff.md
       - uses: marocchino/sticky-pull-request-comment@v2
         with:
           header: flate-diff
