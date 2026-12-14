@@ -1,0 +1,14 @@
+apiVersion: gateway.envoyproxy.io/v1alpha1
+kind: ClientTrafficPolicy
+metadata:
+  name: envoy
+spec:
+  targetRefs:
+    - group: gateway.networking.k8s.io
+      kind: Gateway
+      name: envoy
+  clientIPDetection:
+    xForwardedFor:
+      trustedCIDRs:
+        - 10.41.0.0/16
+        - 10.42.0.0/16

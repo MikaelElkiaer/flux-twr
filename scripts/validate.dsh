@@ -41,7 +41,7 @@ lint() {
 
 schema() {
 	# Keep CRDs in the render: they are the schemas for kubectl-validate.
-	# monitoring.coreos.com/v1: charts (e.g. traefik) refuse to render ServiceMonitors without it.
+	# monitoring.coreos.com/v1: charts refuse to render ServiceMonitors without it.
 	$tools |
 		with-exec -- mkdir /out |
 		with-exec -- /ci/render.sh /out/rendered.yaml --kube-version "$kube" --source-root flux-system/flux-system=. --api-versions monitoring.coreos.com/v1 --skip-kinds Secret |

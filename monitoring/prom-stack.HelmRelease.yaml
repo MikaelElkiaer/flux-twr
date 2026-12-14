@@ -50,21 +50,26 @@ spec:
         auth.anonymous:
           enabled: true
           org_role: Editor
-      ingress:
-        annotations:
-          gethomepage.dev/enabled: "true"
-          gethomepage.dev/description: Dashboards and alerts
-          gethomepage.dev/group: System
-          gethomepage.dev/icon: grafana.png
-          gethomepage.dev/name: Grafana
-          gethomepage.dev/pod-selector: app.kubernetes.io/name=grafana
-        enabled: true
-        hosts:
-          - grafana.home.elkiaer.net
       sidecar:
         dashboards:
           labelValue: "1"
           searchNamespace: "ALL"
+      route:
+        main:
+          enabled: true
+          annotations:
+            gethomepage.dev/enabled: "true"
+            gethomepage.dev/description: Dashboards and alerts
+            gethomepage.dev/group: System
+            gethomepage.dev/icon: grafana.png
+            gethomepage.dev/name: Grafana
+            gethomepage.dev/pod-selector: app.kubernetes.io/name=grafana
+          hostnames:
+            - grafana.home.elkiaer.net
+          parentRefs:
+            - name: envoy
+              namespace: envoy-gateway-system
+              sectionName: https
     # INFO: Not running as pods in k3s
     kubeControllerManager:
       enabled: false
