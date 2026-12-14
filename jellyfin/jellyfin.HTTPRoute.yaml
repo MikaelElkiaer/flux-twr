@@ -1,0 +1,21 @@
+apiVersion: gateway.networking.k8s.io/v1
+kind: HTTPRoute
+metadata:
+  name: jellyfin
+  annotations:
+    gethomepage.dev/enabled: "true"
+    gethomepage.dev/description: Media Streaming Server
+    gethomepage.dev/group: Media
+    gethomepage.dev/icon: jellyfin.png
+    gethomepage.dev/name: Jellyfin
+spec:
+  parentRefs:
+    - name: envoy
+      namespace: envoy-gateway-system
+      sectionName: https
+  hostnames:
+    - jellyfin.home.elkiaer.net
+  rules:
+    - backendRefs:
+        - name: jellyfin
+          port: 8096
