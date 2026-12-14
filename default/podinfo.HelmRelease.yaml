@@ -13,12 +13,11 @@ spec:
         namespace: default
       version: 6.17.0
   values:
-    ingress:
+    httpRoute:
       enabled: true
-      annotations:
-        cert-manager.io/cluster-issuer: letsencrypt
-      hosts:
-        - host: podinfo.home.elkiaer.net
-          paths:
-            - path: /
-              pathType: Prefix
+      parentRefs:
+        - name: envoy
+          namespace: envoy-gateway-system
+          sectionName: https
+      hostnames:
+        - podinfo.home.elkiaer.net
