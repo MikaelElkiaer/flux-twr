@@ -10,5 +10,5 @@ spec:
   prune:
     schedule: '0 6 * * 0' # Runs at 6:00 AM every Sunday
     retention:
-      keepLast: 2
-      keepDaily: 14
+      keepMonthly: 2
+      keepWeekly: 2
