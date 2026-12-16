@@ -23,11 +23,18 @@ tools=$(
 		with-workdir /src
 )
 
-# k3s version the cluster runs, e.g. 1.37.3 and 1.37
+# k3s version the cluster runs, e.g. 1.37.3
 # shellcheck disable=SC2016 # ${1} is a yq capture group
 kube=$($tools | with-exec -- /ci/yq-value.sh 'select(.kind == "Plan") | .spec.version | sub("^v([0-9.]+).*", "${1}")' system-upgrade/k3s/server.Plan.yaml | stdout)
-# shellcheck disable=SC2016
-kube_minor=$($tools | with-exec -- /ci/yq-value.sh 'select(.kind == "Plan") | .spec.version | sub("^v([0-9]+\\.[0-9]+).*", "${1}")' system-upgrade/k3s/server.Plan.yaml | stdout)
+
+# Own container, so manifest changes don't invalidate the cached download
+schemas=$(
+	container | from "alpine:$ALPINE_VERSION" |
+		with-exec -- apk add --no-cache git |
+		with-file /fetch-schemas.sh "$(host | file scripts/ci/fetch-schemas.sh)" |
+		with-exec -- /fetch-schemas.sh "$kube" /schemas |
+		directory /schemas
+)
 
 lint() {
 	container | from "alpine:$ALPINE_VERSION" |
@@ -43,10 +50,11 @@ schema() {
 	# Keep CRDs in the render: they are the schemas for kubectl-validate.
 	# monitoring.coreos.com/v1: charts refuse to render ServiceMonitors without it.
 	$tools |
+		with-directory /schemas "$schemas" |
 		with-exec -- mkdir /out |
 		with-exec -- /ci/render.sh /out/rendered.yaml --kube-version "$kube" --source-root flux-system/flux-system=. --api-versions monitoring.coreos.com/v1 --skip-kinds Secret |
 		with-exec -- /ci/split-crds.sh /out/rendered.yaml /out |
-		with-exec -- /ci/kube-validate.sh /out/resources.yaml /out/crds "$kube_minor" |
+		with-exec -- /ci/kube-validate.sh /out/resources.yaml /out/crds /schemas |
 		stdout
 }
 
