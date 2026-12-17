@@ -17,7 +17,7 @@ spec:
     spec:
       containers:
         - name: bridge
-          image: druggeri/alertmanager_gotify_bridge:latest@sha256:242441023c6a7956fc7bcdd30350a8fed38f791e703d670aa286fc0465f88b41
+          image: druggeri/alertmanager_gotify_bridge:latest@sha256:c121b35f6312c89c5fd7a95e5f7a88e7e488ac85bab9e2836fb593594078a4ef
           env:
             - name: GOTIFY_ENDPOINT
               value: "http://gotify.gotify.svc.cluster.local:8080/message"
