@@ -69,7 +69,11 @@ bridge() {
 		stdout
 }
 
-# Sequential on purpose: a failure in an `&` job does not fail `.wait` (dagger 0.21).
-lint
-schema
-bridge
+# In parallel. `.wait` needs the job ids: without them it always returns 0.
+lint &
+lint_job=$!
+schema &
+schema_job=$!
+bridge &
+bridge_job=$!
+.wait $lint_job $schema_job $bridge_job
