@@ -1,12 +1,12 @@
 #!/usr/bin/env dagger
 # shellcheck shell=bash
 # Writes the rendered diff vs origin/main as a unified diff to build/diff.txt (posted as PR comment in CI).
-# A file, not stdout: dagger-for-github's stdout output came back empty for large diffs.
+# A file, not stdout: CI reads it without parsing Dagger's output.
 # Run from the repo root: dagger scripts/diff.dsh
 
 # shortcut: tool setup is copied from validate.dsh (Dagger Shell has no `source`); move to a Dagger module if a third script appears.
 # renovate: datasource=docker depName=docker.io/library/alpine
-ALPINE_VERSION=3.25
+ALPINE_VERSION=3.25@sha256:deacde40308b959536d03736c06b3d40e090189155a25fe244ec5c606cf9dc2e
 # renovate: datasource=github-releases depName=home-operations/flate
 FLATE_VERSION=0.8.2
 # renovate: datasource=github-releases depName=kubernetes-sigs/kubectl-validate

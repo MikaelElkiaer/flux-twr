@@ -4,7 +4,7 @@
 # Runs locally, as pre-push hook and in CI.
 
 # renovate: datasource=docker depName=docker.io/library/alpine
-ALPINE_VERSION=3.25
+ALPINE_VERSION=3.25@sha256:deacde40308b959536d03736c06b3d40e090189155a25fe244ec5c606cf9dc2e
 # renovate: datasource=github-releases depName=home-operations/flate
 FLATE_VERSION=0.8.2
 # renovate: datasource=github-releases depName=kubernetes-sigs/kubectl-validate
