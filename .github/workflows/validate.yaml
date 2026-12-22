@@ -10,7 +10,7 @@ permissions:
 
 env:
   # renovate: datasource=github-releases depName=dagger/dagger
-  DAGGER_VERSION: 0.21.12
+  DAGGER_VERSION: 1.0.0
 
 jobs:
   validate:
