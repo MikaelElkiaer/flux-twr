@@ -22,7 +22,7 @@ jobs:
       # turned into "open a terminal". Same installer the action uses (verifies the checksum).
       - name: Install dagger
         run: |
-          curl -fsSL https://dl.dagger.io/dagger/install.sh | BIN_DIR="$RUNNER_TEMP/bin" sh
+          curl -fsSL https://dl.dagger.io/dagger/install.sh | DAGGER_VERSION="$DAGGER_VERSION" BIN_DIR="$RUNNER_TEMP/bin" sh
           echo "$RUNNER_TEMP/bin" >> "$GITHUB_PATH"
       - run: dagger --progress plain scripts/validate.dsh
 
@@ -41,7 +41,7 @@ jobs:
       # turned into "open a terminal". Same installer the action uses (verifies the checksum).
       - name: Install dagger
         run: |
-          curl -fsSL https://dl.dagger.io/dagger/install.sh | BIN_DIR="$RUNNER_TEMP/bin" sh
+          curl -fsSL https://dl.dagger.io/dagger/install.sh | DAGGER_VERSION="$DAGGER_VERSION" BIN_DIR="$RUNNER_TEMP/bin" sh
           echo "$RUNNER_TEMP/bin" >> "$GITHUB_PATH"
       - run: dagger --progress plain scripts/diff.dsh
       - name: Build comment
