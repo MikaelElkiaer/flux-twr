@@ -11,7 +11,7 @@ spec:
         kind: HelmRepository
         name: podinfo
         namespace: default
-      version: 6.17.0
+      version: 7.1.0
   values:
     httpRoute:
       enabled: true
